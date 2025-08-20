@@ -1,0 +1,3039 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PressData - Medical Gas Alarm + Analyser</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary-color: #050575;
+      --secondary-color: #079bf9;
+      --accent-color: #079bf9;
+      --danger-color: #fd6304;
+      --gray-bg: #efefef;
+      --white-bg: #ffffff;
+      --black: #000;
+      --box-radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: "Nunito", sans-serif !important;
+      background-color: #ffffff;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* ------------------------------------------------------------
+      PAGE WRAPPER
+      ------------------------------------------------------------ */
+    .page-wrapper {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ------------------------------------------------------------
+      HEADER SECTION
+      ------------------------------------------------------------ */
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 16px;
+      background-color: #efefef;
+      min-height: 72px;
+      flex-wrap: wrap;
+    }
+
+    .logo-section img {
+      height: 65px;
+    }
+
+    .location-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 620px;
+      height: 75px;
+      cursor: pointer !important;
+    }
+
+    .location-input {
+      width: 100%;
+      padding: 10px 22px 10px 22px;
+      border: 1px solid #ccc;
+      border-radius: 25px;
+      font-size: 14px;
+      cursor: pointer !important;
+    }
+
+    .dropdown-icon {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer !important;
+    }
+
+    .dropdown-list {
+      position: absolute;
+      top: 75%;
+      left: 0;
+      width: 100%;
+      background-color: #fff;
+      border-radius: 20px;
+      box-shadow: 0 2px 10px rgb(0 0 0 / 35%) !important;
+      z-index: 10;
+      display: none;
+      padding: 5px 0;
+      list-style: none;
+      margin-top: 4px;
+      cursor: pointer !important;
+    }
+
+    .dropdown-list li {
+      padding: 12px 20px;
+      border-bottom: 1px solid #ccc;
+      font-size: 15px;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .dropdown-list li:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown-list li:hover {
+      background-color: transparent;
+      color: var(--secondary-color);
+    }
+
+    .header-icons {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      flex-wrap: wrap;
+    }
+
+    .home-button {
+      background: #eee;
+      border: none;
+      border-radius: 50%;
+      width: 35px;
+      height: 38px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .home-button:hover {
+      background-color: #ddd;
+      transform: scale(1.1);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .client-box {
+      background-color: rgba(7, 155, 249, 0.22);
+      padding: 4px 10px;
+      border-radius: 15px;
+      width: 190px;
+      font-size: 13px;
+    }
+
+    .client-box p {
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .client-box p:first-of-type {
+      margin-bottom: 5px;
+    }
+
+    .logout-button {
+      margin-top: 6px;
+      background-color: rgba(253, 99, 4, 1);
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 15px;
+      height: 28px;
+      font-size: 11px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .logout-button:hover {
+      background-color: #e05400;
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ------------------------------------------------------------
+      TITLE & SUBHEADER
+      ------------------------------------------------------------ */
+    .title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to bottom, #050575, #079bf9);
+      color: white;
+      padding: 11px 32px;
+      min-height: 8.6vh;
+      font-size: 30px;
+      font-weight: bold;
+      border-bottom-left-radius: 25px;
+      border-bottom-right-radius: 25px;
+    }
+
+    /* SUB HEADER */
+    .sub-header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      background-color: #efefef;
+      padding: 10px 16px;
+      margin: 8px 16px 0;
+      min-height: 5.7vh;
+      font-size: 22px;
+      font-weight: bold;
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+    }
+
+    .sub-header .left-icon {
+      position: absolute;
+      left: 16px;
+    }
+
+    .less-icon {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .sub-header-center-text {
+      flex-grow: 1;
+      text-align: center;
+    }
+
+    /* ---------------- MAIN CONTENT ---------------- */
+    .main-content {
+      flex: 1;
+      padding: 35px 10px 10px 9px;
+    }
+
+    .gas-checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 115px;
+      margin-bottom: 30px;
+    }
+
+    .gas-checkbox {
+      background-color: #9d9d9d;
+      color: white;
+      padding: 12px 20px 12px 40px;
+      border-radius: 10px;
+      width: 240px;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      cursor: pointer;
+    }
+
+    .gas-checkbox input[type="checkbox"] {
+      width: 32px;
+      height: 32px;
+      border: 3px solid white;
+      appearance: none;
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .gas-checkbox input[type="checkbox"]:checked::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 10px;
+      height: 18px;
+      border: solid white;
+      border-width: 0 3px 3px 0;
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    /* NEW CSS: Highlight checkbox background when checked */
+    .gas-checkbox.checked {
+      background-color: rgba(78, 173, 82, 1);
+    }
+
+    /* V-line separator */
+    .separator-image-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 50px;
+      margin: 40px 0 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Create the left part of the horizontal line */
+    .separator-image-container::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: calc(50% - 15px);
+      height: 2px;
+      background-color: #9d9d9d;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* Create the right part of the horizontal line */
+    .separator-image-container::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      width: calc(50% - 15px);
+      height: 2px;
+      background-color: #9d9d9d;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* Add the 'V' dip in the middle using a rotated element */
+    .separator-image-container .v-shape {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 15px solid #9d9d9d;
+      top: 63%;
+      transform: translateY(-50%);
+    }
+
+    /* Select All Toggle Responsiveness */
+    .select-all-wrapper {
+      text-align: center;
+      margin: 7px 0 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .select-label {
+      font-weight: normal;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 60px;
+      height: 32px;
+      display: inline-block;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      background-color: #efefef;
+      border: 2px solid #9d9d9d;
+      border-radius: 34px;
+      transition: 0.4s;
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background-color: #9d9d9d;
+      bottom: 4px;
+      left: 5px;
+      transition: 0.4s;
+    }
+
+    .toggle-switch input:checked+.slider {
+      background-color: rgba(78, 173, 82, 1);
+    }
+
+    .toggle-switch input:checked+.slider:before {
+      transform: translateX(26px);
+    }
+
+    .frequency-buttons {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      transform: translateX(1px);
+      margin: 34px 0px 34px 6px;
+      padding: 10px 10px 10px 10px;
+      justify-content: space-evenly;
+    }
+
+    .freq-btn {
+      padding: 16px 60px;
+      font-size: 18px;
+      font-family: "Nunito", sans-serif !important;
+      font-weight: bold;
+      border-radius: 30px;
+      border: 1px solid rgba(157, 157, 157, 0.36) !important;
+      background: rgba(255, 255, 255, 1) !important;
+      cursor: pointer;
+      transition: 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .freq-btn:hover {
+      background-color: rgba(157, 157, 157, 0.36) !important;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .modal-box {
+      background: #fff;
+      padding: 40px 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      width: 90%;
+      max-width: 600px;
+      position: relative;
+      text-align: center;
+    }
+
+    .modal-close-img {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 24px;
+    }
+
+    .modal-content {
+      margin-bottom: 25px;
+    }
+
+    .select-wrapper {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .month-input {
+      font-family: "Nunito", sans-serif !important;
+      width: 100%;
+      padding: 14px 36px 14px 16px;
+      border: 1px solid #6f6f6f;
+      border-radius: 10px;
+      font-size: 16px;
+      background-color: #e5e5e5;
+      appearance: none;
+    }
+
+    .select-wrapper::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%) rotate(45deg);
+      width: 7px;
+      height: 7px;
+      border: solid #333;
+      border-width: 0 2px 2px 0;
+      pointer-events: none;
+    }
+
+    .required-text {
+      font-size: 13px;
+      color: #666;
+      text-align: left;
+      margin-left: 20px;
+      font-weight: bold;
+    }
+
+    .modal-ok {
+      background-color: black;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 30px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .modal-ok:hover {
+      background-color: #222;
+    }
+
+    /* Add custom styles for weekly and daily overlay dialog */
+    .weekly-overlay,
+    .daily-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+
+    .weekly-dialog,
+    .daily-dialog {
+      width: 90%;
+      max-width: 720px;
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: row;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    /* Daily Left Panel Alignment */
+    .daily-left {
+      background: #079bf9;
+      padding: 40px 20px 40px 40px;
+      min-width: 180px;
+      border-right: 2px solid #eee;
+      text-align: center;
+      /* Center content horizontally */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* Align items to the center */
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    /* Weekly Left Panel Alignment */
+    .weekly-left {
+      background: #079bf9;
+      padding: 40px 20px 40px 40px;
+      min-width: 180px;
+      border-right: 2px solid #eee;
+      text-align: center;
+      /* Center content horizontally */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* Align items to the center */
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    .weekly-header {
+      margin-bottom: 15px;
+
+      text-align: center;
+
+      width: 100%;
+    }
+
+    #weeklySelectedWeek {
+      font-weight: bold;
+      font-size: 1.3em;
+
+      color: white;
+
+      display: block;
+
+    }
+
+    #weeklyWeekExample {
+      display: block;
+
+      font-size: 1em;
+      color: white;
+
+      margin-top: 5px;
+
+      margin-left: 0 !important;
+
+    }
+
+    .weekly-date-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      margin-left: 0 !important;
+
+      margin-bottom: 5px;
+
+      color: #000;
+
+    }
+
+    #weeklyStartDateDay,
+    #weeklyEndDateDay {
+      font-size: 2em;
+
+      font-weight: 600;
+
+      line-height: 1.2;
+    }
+
+    #weeklyStartDateMonthDate,
+    #weeklyEndDateMonthDate {
+      font-size: 1.5em;
+
+      font-weight: 600;
+
+      line-height: 1.2;
+    }
+
+    #weeklyToText {
+      margin-left: 0 !important;
+
+      margin-bottom: 5px;
+
+      font-weight: bold;
+      font-size: 1.5em;
+
+      color: #000;
+
+    }
+
+    #weeklyTotalDays {
+      margin-top: 15px;
+      /* Space above total days */
+      margin-left: 0 !important;
+      /* No indentation for total days */
+      font-weight: bold;
+      font-size: 1.3em;
+      color: white;
+    }
+
+    .weekly-label,
+    .daily-label {
+      font-size: 25px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .daily-day {
+      font-size: 48px;
+      font-weight: 600;
+      color: #000;
+      line-height: 1;
+    }
+
+    .daily-date {
+      font-size: 38px;
+      font-weight: 600;
+      color: #000;
+      line-height: 1;
+    }
+
+    .edit-icon {
+      margin-top: 30px;
+    }
+
+    .weekly-right,
+    .daily-right {
+      flex: 1;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .weekly-calendar,
+    .daily-calendar {
+      flex: 1;
+    }
+
+    .weekly-calendar input[type="date"],
+    .daily-calendar input[type="date"] {
+      font-size: 16px;
+      padding: 10px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+    }
+
+    .weekly-actions,
+    .daily-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 20px;
+      padding-top: 20px;
+    }
+
+    .weekly-actions button,
+    .daily-actions button {
+      font-size: 16px;
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .weekly-actions .weekly-cancel,
+    .daily-actions .daily-cancel {
+      color: #666;
+    }
+
+    .weekly-actions .weekly-ok,
+    .daily-actions .daily-ok {
+      font-weight: bold;
+      color: #007aff;
+    }
+
+    /* New style for the Today button */
+    .daily-actions .daily-today {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Style for Active week button */
+    .weekly-actions .weekly-active-week {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Material Calendar Style */
+    .mdc-calendar {
+      width: 100%;
+      font-family: "Nunito", sans-serif;
+    }
+
+    .calendar-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 0 10px;
+    }
+
+    /* Container for Month and Year Selectors */
+    .month-year-boxes {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Wrapper for each select + drop arrow */
+    .dropdown-wrapper {
+      position: relative;
+      width: 150px;
+    }
+
+    .dropdown-wrapper select {
+      width: 100%;
+      padding: 8px 32px 8px 12px;
+      font-size: 16px;
+      font-family: "Nunito", sans-serif;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      appearance: none;
+      background-color: #fff;
+      cursor: pointer;
+    }
+
+    /* Drop arrow icon inside the select box */
+    .dropdown-wrapper .dropdown-icon {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .calendar-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .arrow-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 4px;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .arrow-button:hover {
+      background-color: #eee;
+      transform: scale(1.15);
+    }
+
+    .calendar-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    .calendar-table td {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .calendar-table td:hover {
+      background-color: #079bf9;
+    }
+
+    .calendar-table td.selected {
+      border: 2px solid #050575;
+      color: #050575;
+    }
+
+    .calendar-table td.highlighted-week {
+      background-color: #e6f7ff;
+      /* Light blue for the entire week */
+      border: 1px solid #99d6ff;
+    }
+
+    .calendar-table td.highlighted-week.selected {
+      background-color: #cceeff;
+      /* Slightly darker if also selected */
+      border: 2px solid #050575;
+    }
+
+    .weekly-actions,
+    .daily-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 30px;
+      padding-top: 20px;
+      padding-right: 20px;
+    }
+
+    /* New style for the Today button */
+    .daily-actions .daily-today {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Style for Active week button */
+    .weekly-actions .weekly-active-week {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Material Calendar Style */
+    .mdc-calendar {
+      width: 100%;
+      font-family: "Nunito", sans-serif;
+    }
+
+    .calendar-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 0 10px;
+    }
+
+    /* Container for Month and Year Selectors */
+    .month-year-boxes {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Wrapper for each select + drop arrow */
+    .dropdown-wrapper {
+      position: relative;
+      width: 150px;
+    }
+
+    .dropdown-wrapper select {
+      width: 100%;
+      padding: 8px 32px 8px 12px;
+      font-size: 16px;
+      font-family: "Nunito", sans-serif;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      appearance: none;
+      background-color: #fff;
+      cursor: pointer;
+    }
+
+    /* Drop arrow icon inside the select box */
+    .dropdown-wrapper .dropdown-icon {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .calendar-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .arrow-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 4px;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .arrow-button:hover {
+      background-color: #eee;
+      transform: scale(1.15);
+    }
+
+    .calendar-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    .calendar-table td {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .calendar-table td:hover {
+      background-color: #079bf9;
+    }
+
+    .calendar-table td.selected {
+      border: 2px solid #050575;
+      color: #050575;
+    }
+
+    .calendar-table td.highlighted-week {
+      background-color: #e6f7ff;
+      /* Light blue for the entire week */
+      border: 1px solid #99d6ff;
+    }
+
+    .calendar-table td.highlighted-week.selected {
+      background-color: #cceeff;
+      /* Slightly darker if also selected */
+      border: 2px solid #050575;
+    }
+
+    .weekly-actions,
+    .daily-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 30px;
+      padding-top: 20px;
+      padding-right: 20px;
+    }
+
+    /* New style for the Today button */
+    .daily-actions .daily-today {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Style for Active week button */
+    .weekly-actions .weekly-active-week {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Container for Month and Year Selectors */
+    .month-year-boxes {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Wrapper for each select + drop arrow */
+    .dropdown-wrapper {
+      position: relative;
+      width: 150px;
+    }
+
+    .dropdown-wrapper select {
+      width: 100%;
+      padding: 8px 32px 8px 12px;
+      font-size: 16px;
+      font-family: "Nunito", sans-serif;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      appearance: none;
+      background-color: #fff;
+      cursor: pointer;
+    }
+
+    /* Drop arrow icon inside the select box */
+    .dropdown-wrapper .dropdown-icon {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .calendar-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .arrow-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 4px;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .arrow-button:hover {
+      background-color: #eee;
+      transform: scale(1.15);
+    }
+
+    .calendar-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    .calendar-table td {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .calendar-table td:hover {
+      background-color: #079bf9;
+    }
+
+    .calendar-table td.selected {
+      border: 2px solid #050575;
+      color: #050575;
+    }
+
+    .calendar-table td.highlighted-week {
+      background-color: #e6f7ff;
+      /* Light blue for the entire week */
+      border: 1px solid #99d6ff;
+    }
+
+    .calendar-table td.highlighted-week.selected {
+      background-color: #cceeff;
+      /* Slightly darker if also selected */
+      border: 2px solid #050575;
+    }
+
+    .weekly-actions,
+    .daily-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 30px;
+      padding-top: 20px;
+      padding-right: 20px;
+    }
+
+    /* New style for the Today button */
+    .daily-actions .daily-today {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Style for Active week button */
+    .weekly-actions .weekly-active-week {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Container for Month and Year Selectors */
+    .month-year-boxes {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Wrapper for each select + drop arrow */
+    .dropdown-wrapper {
+      position: relative;
+      width: 150px;
+    }
+
+    .dropdown-wrapper select {
+      width: 100%;
+      padding: 8px 32px 8px 12px;
+      font-size: 16px;
+      font-family: "Nunito", sans-serif;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      appearance: none;
+      background-color: #fff;
+      cursor: pointer;
+    }
+
+    /* Drop arrow icon inside the select box */
+    .dropdown-wrapper .dropdown-icon {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .calendar-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .arrow-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 4px;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .arrow-button:hover {
+      background-color: #eee;
+      transform: scale(1.15);
+    }
+
+    .calendar-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    .calendar-table td {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .calendar-table td:hover {
+      background-color: #079bf9;
+    }
+
+    .calendar-table td.selected {
+      border: 2px solid #050575;
+      color: #050575;
+    }
+
+    .calendar-table td.highlighted-week {
+      background-color: #e6f7ff;
+      /* Light blue for the entire week */
+      border: 1px solid #99d6ff;
+    }
+
+    .calendar-table td.highlighted-week.selected {
+      background-color: #cceeff;
+      border: 2px solid #050575;
+    }
+
+    .weekly-actions,
+    .daily-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 30px;
+      padding-top: 20px;
+      padding-right: 20px;
+    }
+
+    /* New style for the Today button */
+    .daily-actions .daily-today {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Style for Active week button */
+    .weekly-actions .weekly-active-week {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Container for Month and Year Selectors */
+    .month-year-boxes {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Wrapper for each select + drop arrow */
+    .dropdown-wrapper {
+      position: relative;
+      width: 150px;
+    }
+
+    .dropdown-wrapper select {
+      width: 100%;
+      padding: 8px 32px 8px 12px;
+      font-size: 16px;
+      font-family: "Nunito", sans-serif;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      appearance: none;
+      background-color: #fff;
+      cursor: pointer;
+    }
+
+    /* Drop arrow icon inside the select box */
+    .dropdown-wrapper .dropdown-icon {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .calendar-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .arrow-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 4px;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .arrow-button:hover {
+      background-color: #eee;
+      transform: scale(1.15);
+    }
+
+    .calendar-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    .calendar-table td {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .calendar-table td:hover {
+      background-color: #079bf9;
+    }
+
+    .calendar-table td.selected {
+      border: 2px solid #050575;
+      color: #050575;
+    }
+
+    .calendar-table td.highlighted-week {
+      background-color: #e6f7ff;
+      /* Light blue for the entire week */
+      border: 1px solid #99d6ff;
+    }
+
+    .calendar-table td.highlighted-week.selected {
+      background-color: #cceeff;
+      /* Slightly darker if also selected */
+      border: 2px solid #050575;
+    }
+
+    .weekly-actions,
+    .daily-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 30px;
+      padding-top: 20px;
+      padding-right: 20px;
+    }
+
+    /* New style for the Today button */
+    .daily-actions .daily-today {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Style for Active week button */
+    .weekly-actions .weekly-active-week {
+      color: #007aff;
+      font-weight: bold;
+    }
+
+    /* Container for Month and Year Selectors */
+    .month-year-boxes {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Wrapper for each select + drop arrow */
+    .dropdown-wrapper {
+      position: relative;
+      width: 150px;
+    }
+
+    .dropdown-wrapper select {
+      width: 100%;
+      padding: 8px 32px 8px 12px;
+      font-size: 16px;
+      font-family: "Nunito", sans-serif;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      appearance: none;
+      background-color: #fff;
+      cursor: pointer;
+    }
+
+    /* Drop arrow icon inside the select box */
+    .dropdown-wrapper .dropdown-icon {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .calendar-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .arrow-button {
+      background: none;
+      border: none;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 4px;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .arrow-button:hover {
+      background-color: #eee;
+      transform: scale(1.15);
+    }
+
+    .calendar-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    .calendar-table td {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .calendar-table td:hover {
+      background-color: #079bf9;
+    }
+
+    .calendar-table td.selected {
+      border: 2px solid #050575;
+      color: #050575;
+    }
+
+    .calendar-table td.highlighted-week {
+      background-color: #e6f7ff;
+      /* Light blue for the entire week */
+      border: 1px solid #99d6ff;
+    }
+
+    .calendar-table td.highlighted-week.selected {
+      background-color: #cceeff;
+      /* Slightly darker if also selected */
+      border: 2px solid #050575;
+    }
+
+    /* New CSS for year display */
+    .selected-year-display {
+      margin-top: 20px;
+      /* Space above the year */
+      font-size: 1.8em;
+      /* Prominent font size */
+      font-weight: bold;
+      color: white;
+      /* White text on blue background */
+      text-align: center;
+      /* Center the text */
+      width: 100%;
+      /* Ensure it takes full width within its flex container */
+    }
+
+    .footer-note {
+      background: #050575;
+      color: #fff;
+      text-align: center;
+      padding: 10px;
+      font-size: 13px;
+      border-top-left-radius: 25px;
+      border-top-right-radius: 25px;
+    }
+
+    /* ---------------- RESPONSIVE STYLES ---------------- */
+
+    @media (max-width: 1024px) {
+      .desktop-header {
+        display: none;
+      }
+
+      .mobile-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background-color: #efefef;
+        padding: 20px;
+        gap: 15px;
+      }
+
+      .mobile-header .header-top-row {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+        align-items: center;
+      }
+
+      .mobile-header .logo-section__image {
+        height: 50px;
+      }
+
+      .mobile-header .home-button {
+        width: 60px;
+        height: 60px;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .mobile-header .home-button__image {
+        width: 35px;
+        height: 35px;
+      }
+
+      .mobile-header .location-box {
+        position: relative;
+        width: 100%;
+        height: auto;
+        margin: 0;
+      }
+
+      .mobile-header .location-input {
+        width: 100%;
+        padding: 12px 22px;
+        font-size: 16px;
+      }
+
+      .mobile-header .dropdown-icon {
+        position: absolute;
+        right: 22px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer !important;
+      }
+
+      .mobile-header .dropdown-icon__image {
+        width: 10px;
+        height: 8px;
+      }
+
+      .mobile-header .dropdown-list {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background-color: #fff;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgb(0 0 0 / 35%) !important;
+        z-index: 10;
+        display: none;
+        padding: 5px 0;
+        list-style: none;
+        margin-top: 4px;
+        cursor: pointer !important;
+      }
+
+      .mobile-header .dropdown-list__item {
+        padding: 12px 20px;
+        border-bottom: 1px solid #ccc;
+        font-size: 15px;
+        cursor: pointer;
+        transition: color 0.3s ease;
+      }
+
+      .mobile-header .dropdown-list__item:last-child {
+        border-bottom: none;
+      }
+
+      .mobile-header .dropdown-list__item:hover {
+        background-color: transparent;
+        color: var(--secondary-color);
+      }
+
+      .mobile-header .client-box {
+        width: 100%;
+        text-align: left;
+        padding: 10px 30px;
+        border-radius: 20px;
+        font-size: 16px;
+        line-height: 1.5;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        background-color: rgba(7, 155, 249, 0.22);
+      }
+
+      .mobile-header .client-box__p {
+        margin: 0;
+      }
+
+      .mobile-header .client-box__p:first-of-type {
+        margin-bottom: -3px;
+        margin-top: 5px;
+      }
+
+      .mobile-header .client-box__label {
+        font-weight: bold;
+      }
+
+      .mobile-header .logout-button {
+        width: 35%;
+        height: 25px;
+        font-size: 14px;
+        background-color: rgba(253, 99, 4, 1);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        padding: 16px 0;
+        margin-top: 5px;
+        margin-bottom: 8px;
+      }
+
+      .mobile-header .logout-button__image {
+        height: 14px;
+      }
+
+      .title-bar {
+        padding: 0px 16px;
+        font-size: 15px;
+      }
+
+      .sub-header {
+        flex-direction: row;
+        align-items: center;
+        text-align: center;
+        font-size: 22px;
+        gap: 5px;
+        border-radius: 20px;
+        padding: 20px 46px;
+        margin: 22px 10px 38px;
+      }
+
+      .main-content {
+        padding: 10px 16px;
+      }
+
+      .gas-checkbox-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .gas-checkbox {
+        width: 48%;
+      }
+
+      .separator-image-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        height: 50px;
+        margin: -2px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .select-all-wrapper {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0px 0px;
+      }
+
+      .select-label {
+        font-weight: normal;
+        font-size: 18px;
+      }
+
+      .toggle-switch {
+        position: relative;
+        width: 60px;
+        height: 32px;
+        display: inline-block;
+        cursor: pointer;
+        z-index: 1;
+      }
+
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        top: -1px;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        background-color: #efefef;
+        border: 2px solid #9d9d9d;
+        border-radius: 34px;
+        transition: 0.4s;
+      }
+
+      .slider:before {
+        content: "";
+        position: absolute;
+        height: 22px;
+        width: 22px;
+        border-radius: 50%;
+        background-color: #9d9d9d;
+        bottom: 4px;
+        left: 5px;
+        transition: 0.4s;
+      }
+
+      .toggle-switch input:checked+.slider {
+        background-color: rgba(78, 173, 82, 1);
+      }
+
+      .toggle-switch input:checked+.slider:before {
+        transform: translateX(26px);
+      }
+
+
+      .frequency-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        width: 348px;
+        height: 260px;
+        padding: 10px 28px;
+        font-size: 18px;
+        font-family: "Nunito", sans-serif;
+        cursor: pointer;
+        transition: 0.3s ease;
+        margin: 0px;
+      }
+
+      .freq-btn:first-child {
+        border-radius: 30px;
+        margin: 10px 10px 10px 10px;
+        align-items: center;
+        display: flex;
+      }
+
+      .freq-btn:nth-child(2) {
+        border-radius: 30px;
+        margin: 10px 10px 10px 10px;
+        align-items: center;
+        display: flex;
+      }
+
+      .freq-btn:last-child {
+        border-radius: 30px;
+        margin: 10px 10px 10px 10px;
+        align-items: center;
+        display: flex;
+      }
+
+      .freq-btn:hover {
+        background-color: rgba(157, 157, 157, 0.36);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      }
+
+
+      .daily-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+      }
+
+      .daily-dialog {
+        width: 90%;
+        max-width: 720px;
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        position: relative;
+      }
+
+      .daily-left {
+        background: #079bf9;
+        padding: 10px 33px 5px 50px;
+        min-width: 180px;
+        border-right: 2px solid #eee;
+        text-align: center;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+
+
+      .daily-right {
+        flex: 1;
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+       .weekly-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+      }
+
+        .weekly-dialog {
+        width: 90%;
+        max-width: 720px;
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        position: relative;
+      }
+
+      .weekly-left {
+        background: #079bf9;
+        padding: 40px 20px 40px 40px;
+        min-width: 180px;
+        border-right: 2px solid #eee;
+        text-align: center;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+      }
+
+      .weekly-right {
+        flex: 1;
+        padding: 2px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .weekly-header {
+        margin-bottom: 15px;
+        text-align: center;
+        width: 100%;
+      }
+
+      .calendar-header-right {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .calendar-header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        margin-bottom: 16px;
+        padding: 0 9px;
+      }
+
+      .month-year-boxes {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+
+      .footer-note {
+        font-size: 11px;
+      }
+    }
+
+    @media (min-width: 768px) and (max-width: 1024px) {
+      .mobile-header .header-top-row {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+        align-items: center;
+      }
+
+      .mobile-header .logo-section__image {
+        height: 100px;
+      }
+
+      .mobile-header .home-button__image {
+        width: 70px;
+        height: 70px;
+      }
+
+      .mobile-header .home-button {
+        width: 80px;
+        height: 80px;
+        padding: 0;
+        margin-left: -20px;
+      }
+
+      .mobile-header .location-box {
+        width: 100%;
+        height: auto;
+        margin: 0;
+        border-radius: 25px;
+      }
+
+      .mobile-header .location-input {
+        width: 100%;
+        padding: 14px 22px;
+        font-size: 20px;
+        border-radius: 25px;
+      }
+
+      .mobile-header .client-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-direction: row;
+        width: 100%;
+        text-align: left;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 22px;
+        line-height: 1.5;
+        gap: 5px;
+        background-color: rgba(7, 155, 249, 0.22);
+      }
+
+      .mobile-header .client-box__p {
+        margin: 0;
+      }
+
+      .mobile-header .client-box__p:first-of-type {
+        margin-bottom: 0;
+        margin-top: 0;
+      }
+
+      .mobile-header .logout-button {
+        width: auto;
+        height: auto;
+        padding: 20px 15px;
+        font-size: 20px;
+        margin-top: 0;
+        margin-bottom: 0;
+        align-self: center;
+      }
+
+      .mobile-header .logout-button__image {
+        height: 25px;
+      }
+
+      .title-bar {
+        padding: 0px 16px;
+        font-size: 30px;
+      }
+
+      .sub-header {
+        flex-direction: row;
+        align-items: center;
+        text-align: center;
+        font-size: 22px;
+        gap: 5px;
+        border-radius: 20px;
+        padding: 20px 46px;
+        margin: 22px 10px 38px;
+      }
+
+      .main-content {
+        padding: 10px 16px;
+      }
+
+      .frequency-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: row;
+        width: 100%;
+        height: 260px;
+        padding: 10px 28px;
+        font-size: 18px;
+        font-family: "Nunito", sans-serif;
+        cursor: pointer;
+        transition: 0.3s ease;
+        margin: 0px;
+        gap: 90px;
+      }
+
+      .freq-btn:first-child {
+        border-radius: 30px;
+        margin: 10px 10px 10px 10px;
+        align-items: center;
+        display: flex;
+      }
+
+      .freq-btn:nth-child(2) {
+        border-radius: 30px;
+        margin: 10px 10px 10px 10px;
+        align-items: center;
+        display: flex;
+      }
+
+      .freq-btn:last-child {
+        border-radius: 30px;
+        margin: 10px 10px 10px 10px;
+        align-items: center;
+        display: flex;
+      }
+
+      .weekly-dialog,
+      .daily-dialog {
+        width: 90%;
+        max-width: 720px;
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: row;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        position: relative;
+      }
+
+
+      .daily-left {
+        background: #079bf9;
+        padding: 40px 20px 40px 40px;
+        min-width: 180px;
+        border-right: 2px solid #eee;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0;
+      }
+
+
+      .weekly-left {
+        background: #079bf9;
+        padding: 40px 20px 40px 40px;
+        min-width: 180px;
+        border-right: 2px solid #eee;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0;
+      }
+
+      .weekly-header {
+        margin-bottom: 15px;
+        text-align: center;
+        width: 100%;
+      }
+
+      .mdc-calendar {
+        font-size: 14px;
+      }
+
+      .calendar-header {
+        grid-template-columns: 1fr auto;
+        flex-direction: row;
+        gap: 10px;
+        padding: 0;
+        margin-bottom: 10px;
+      }
+
+      .month-year-boxes {
+        flex-direction: row;
+        gap: 8px;
+      }
+
+      .dropdown-wrapper {
+        width: 120px;
+      }
+
+      .dropdown-wrapper select {
+        padding: 8px;
+        font-size: 14px;
+      }
+
+      .calendar-table td {
+        width: 38px;
+        height: 38px;
+        font-size: 14px;
+      }
+
+      .daily-actions,
+      .weekly-actions {
+        justify-content: center;
+        gap: 15px;
+        padding-top: 15px;
+      }
+
+      .daily-actions button,
+      .weekly-actions button {
+        font-size: 14px;
+        padding: 6px 12px;
+      }
+
+      .daily-day {
+        font-size: 36px;
+      }
+
+      .daily-date {
+        font-size: 28px;
+      }
+
+      #weeklyStartDateDay,
+      #weeklyEndDateDay {
+        font-size: 1.5em;
+      }
+
+      #weeklyStartDateMonthDate,
+      #weeklyEndDateMonthDate {
+        font-size: 1.2em;
+      }
+
+      #weeklyTotalDays {
+        font-size: 1em;
+      }
+    }
+
+    @media (min-width: 1025px) {
+      .mobile-header {
+        display: none;
+      }
+
+      .desktop-header {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <header class="top-header desktop-header">
+      <div class="logo-section">
+        <img class="logo-section__image" src="Logo Group.png" alt="Wave IoT Cloud Logo" />
+      </div>
+
+      <div class="location-box">
+        <input type="text" placeholder="Location" class="location-input" readonly />
+        <span class="dropdown-icon" id="dropdownToggle">
+          <img src="drop.png" alt="Dropdown Icon" width="10" height="8" />
+        </span>
+        <ul class="dropdown-list" id="locationDropdown">
+          <li class="dropdown-list__item">Operation Theatre 1</li>
+          <li class="dropdown-list__item">Operation Theatre 2</li>
+          <li class="dropdown-list__item">Operation Theatre 3</li>
+          <li class="dropdown-list__item">Operation Theatre 4</li>
+        </ul>
+      </div>
+
+      <div class="header-icons">
+        <button class="home-button" onclick="handleHomeClick()">
+          <img src="Home Button.png" alt="Go to Home Dashboard" width="38" height="38" />
+        </button>
+        <div class="client-box">
+          <p class="client-box__p">
+            <strong class="client-box__label">Client ID:</strong> omkarmahto
+          </p>
+          <p class="client-box__p">
+            <strong class="client-box__label">Client Name:</strong> Omkar
+            Mahto
+          </p>
+          <button class="logout-button">
+            LOGOUT
+            <img src="Vector.png" alt="Logout Icon" height="14" />
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <header class="top-header mobile-header">
+      <div class="header-top-row">
+        <div class="logo-section">
+          <img class="logo-section__image" src="Logo Group.png" alt="Wave IoT Cloud Logo" />
+        </div>
+        <button class="home-button" onclick="handleHomeClick()">
+          <img class="home-button__image" src="Home Button.png" alt="Go to Home Dashboard" />
+        </button>
+      </div>
+
+      <div class="location-box">
+        <input type="text" placeholder="Location" class="location-input" readonly />
+        <span class="dropdown-icon" id="dropdownToggle">
+          <img class="dropdown-icon__image" src="drop.png" alt="Dropdown Icon" />
+        </span>
+        <ul class="dropdown-list" id="locationDropdown">
+          <li class="dropdown-list__item">Operation Theatre 1</li>
+          <li class="dropdown-list__item">Operation Theatre 2</li>
+          <li class="dropdown-list__item">Operation Theatre 3</li>
+          <li class="dropdown-list__item">Operation Theatre 4</li>
+        </ul>
+      </div>
+
+      <div class="client-box">
+        <p class="client-box__p">
+          <strong class="client-box__label">Client ID:</strong> omkarmahto
+        </p>
+        <p class="client-box__p">
+          <strong class="client-box__label">Client Name:</strong> Omkar Mahto
+        </p>
+        <button class="logout-button">
+          LOGOUT
+          <img class="logout-button__image" src="Vector.png" alt="Logout" />
+        </button>
+      </div>
+    </header>
+
+    <section class="title-bar">
+      <span class="left-title">PressData<sup>®</sup></span>
+      <span class="right-title">Digital Medical Gas Alarm + Analyser</span>
+    </section>
+
+    <section class="sub-header">
+      <a href="http://127.0.0.1:3000/Main%20Screen-inactive/Main_Screen_active/active-main-index.html"
+        class="left-icon">
+        <img src="less-arrow.svg" class="less-icon" alt="Back to Main Screen" />
+      </a>
+      <div class="sub-header-center-text">Reports</div>
+    </section>
+
+    <main class="main-content">
+      <section class="gas-limits-container">
+        <div class="gas-checkbox-grid">
+          <label class="gas-checkbox"><input type="checkbox" />
+            <div>O<sub>2</sub>(1)</div>
+          </label>
+          <label class="gas-checkbox"><input type="checkbox" /> VAC</label>
+          <label class="gas-checkbox"><input type="checkbox" />
+            <div>N<sub>2</sub>O</div>
+          </label>
+          <label class="gas-checkbox"><input type="checkbox" /> AIR</label>
+        </div>
+        <div class="gas-checkbox-grid">
+          <label class="gas-checkbox"><input type="checkbox" />
+            <div>CO<sub>2</sub></div>
+          </label>
+          <label class="gas-checkbox"><input type="checkbox" />
+            <div>O<sub>2</sub>(2)</div>
+          </label>
+          <label class="gas-checkbox"><input type="checkbox" /> TEMP</label>
+          <label class="gas-checkbox"><input type="checkbox" /> HUMI</label>
+        </div>
+
+        <div class="separator-image-container">
+          <div class="v-shape"></div>
+        </div>
+
+        <div class="select-all-wrapper">
+          <div class="select-label">Select All</div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="selectAllToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="frequency-buttons">
+          <button class="freq-btn" onclick="openDaily()">Daily</button>
+          <button class="freq-btn" onclick="openWeekly()">Weekly</button>
+          <button class="freq-btn" onclick="openModal()">Monthly</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      Wave Visions<sup>®</sup> Since 1997 | All rights reserved | Developed by
+      JCNTechnology
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="monthModal">
+    <div class="modal-box">
+      <img src="cross.png" alt="Close" class="modal-close-img" onclick="closeModal()" />
+      <h2 class="modal-title">Select Month</h2>
+      <div class="modal-content">
+        <div class="select-wrapper">
+          <select class="month-input" id="monthSelect" required></select>
+        </div>
+        <p class="required-text">Please select a month</p>
+      </div>
+      <button class="modal-ok" id="okButton" onclick="submitMonth()">
+        OK
+      </button>
+    </div>
+  </div>
+
+  <div class="daily-overlay" id="dailyOverlay">
+    <div class="daily-dialog">
+      <div class="daily-left">
+        <div class="daily-label">Selected date</div>
+        <div class="daily-day" id="dailyDay"></div>
+        <div class="daily-date" id="dailyDate"></div>
+        <span id="dailyYear" class="selected-year-display"></span>
+        <div class="edit-icon" onclick="toggleDailyCalendar()"></div>
+      </div>
+
+      <div class="daily-right">
+        <div class="daily-calendar" id="dailyCalendar">
+          <div class="mdc-calendar">
+            <div class="calendar-header">
+              <div class="month-year-boxes">
+                <div class="dropdown-wrapper">
+                  <select id="dailyMonthSelector" class="month-selector"></select>
+                  <img src="drop.svg" class="dropdown-icon" alt="Month Dropdown Arrow" />
+                </div>
+                <div class="dropdown-wrapper">
+                  <select id="dailyYearSelector" class="year-selector"></select>
+                  <img src="drop.svg" class="dropdown-icon" alt="Year Dropdown Arrow" />
+                </div>
+              </div>
+
+              <div class="calendar-header-right">
+                <button class="arrow-button" id="dailyPrevMonth">&lt;</button>
+                <button class="arrow-button" id="dailyNextMonth">&gt;</button>
+              </div>
+            </div>
+
+            <table class="calendar-table">
+              <thead>
+                <tr>
+                  <th>Su</th>
+                  <th>Mo</th>
+                  <th>Tu</th>
+                  <th>We</th>
+                  <th>Th</th>
+                  <th>Fr</th>
+                  <th>Sa</th>
+                </tr>
+              </thead>
+              <tbody id="dailyCalendarBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="daily-actions">
+          <button class="daily-today" onclick="selectTodayDaily()">
+            Today
+          </button>
+          <button class="daily-cancel" onclick="closeDaily()">Cancel</button>
+          <button class="daily-ok" onclick="submitDaily()">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="weekly-overlay" id="weeklyOverlay">
+    <div class="weekly-dialog">
+      <div class="weekly-left">
+        <div class="weekly-header">
+          <div id="weeklySelectedWeek">Selected week</div>
+          <div id="weeklyWeekExample"></div>
+        </div>
+
+        <div class="weekly-date-group">
+          <div id="weeklyStartDateDay"></div>
+          <div id="weeklyStartDateMonthDate"></div>
+        </div>
+
+        <div id="weeklyToText">-----</div>
+
+        <div class="weekly-date-group">
+          <div id="weeklyEndDateDay"></div>
+          <div id="weeklyEndDateMonthDate"></div>
+        </div>
+
+        <div id="weeklyTotalDays">Total days = 7</div>
+        <span id="weeklySelectedYear" class="selected-year-display"></span>
+        <div class="edit-icon" onclick="toggleWeeklyCalendar()"></div>
+      </div>
+
+      <div class="weekly-right">
+        <div class="weekly-calendar" id="weeklyCalendar">
+          <div class="mdc-calendar">
+            <div class="calendar-header">
+              <div class="month-year-boxes">
+                <div class="dropdown-wrapper">
+                  <select id="weeklyMonthSelector" class="month-selector"></select>
+                  <img src="drop.svg" class="dropdown-icon" alt="Month Dropdown Arrow" />
+                </div>
+                <div class="dropdown-wrapper">
+                  <select id="weeklyYearSelector" class="year-selector"></select>
+                  <img src="drop.svg" class="dropdown-icon" alt="Year Dropdown Arrow" />
+                </div>
+              </div>
+
+              <div class="calendar-header-right">
+                <button class="arrow-button" id="weeklyPrevMonth">
+                  &lt;
+                </button>
+                <button class="arrow-button" id="weeklyNextMonth">
+                  &gt;
+                </button>
+              </div>
+            </div>
+
+            <table class="calendar-table">
+              <thead>
+                <tr>
+                  <th>Su</th>
+                  <th>Mo</th>
+                  <th>Tu</th>
+                  <th>We</th>
+                  <th>Th</th>
+                  <th>Fr</th>
+                  <th>Sa</th>
+                </tr>
+              </thead>
+              <tbody id="weeklyCalendarBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="weekly-actions">
+          <button class="weekly-active-week" onclick="selectActiveWeekWeekly()">
+            Active week
+          </button>
+          <button class="weekly-cancel" onclick="closeWeekly()">
+            Cancel
+          </button>
+          <button class="weekly-ok" onclick="submitWeekly()">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // JavaScript for Wave Visions PressData Calendar UI
+    // Handles dropdowns, checkboxes, and calendar modals (Daily, Weekly, Monthly)
+
+    // --- LOCATION DROPDOWN ---
+    const locationBox = document.querySelector(".location-box");
+    const locationDropdown = document.getElementById("locationDropdown");
+    const locationInput = document.querySelector(".location-input");
+
+    locationBox.addEventListener("click", () => {
+      locationDropdown.style.display =
+        locationDropdown.style.display === "block" ? "none" : "block";
+    });
+
+    locationDropdown.querySelectorAll("li").forEach((item) => {
+      item.addEventListener("click", (e) => {
+        e.stopPropagation();
+        locationInput.value = item.textContent;
+        locationDropdown.style.display = "none";
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".location-box")) {
+        locationDropdown.style.display = "none";
+      }
+    });
+
+    // --- SELECT ALL TOGGLE ---
+    const selectAllToggle = document.getElementById("selectAllToggle");
+    const gasCheckboxes = document.querySelectorAll(
+      '.gas-checkbox input[type="checkbox"]'
+    );
+    const gasLabels = document.querySelectorAll(".gas-checkbox");
+
+    selectAllToggle.addEventListener("change", function () {
+      gasCheckboxes.forEach((checkbox) => {
+        checkbox.checked = this.checked;
+        const parentLabel = checkbox.parentElement;
+        if (this.checked) {
+          parentLabel.classList.add("checked");
+        } else {
+          parentLabel.classList.remove("checked");
+        }
+      });
+    });
+
+    gasCheckboxes.forEach((checkbox) => {
+      checkbox.addEventListener("change", function () {
+        const parentLabel = this.parentElement;
+        if (this.checked) {
+          parentLabel.classList.add("checked");
+        } else {
+          parentLabel.classList.remove("checked");
+        }
+
+        const allChecked = Array.from(gasCheckboxes).every(
+          (cb) => cb.checked
+        );
+        selectAllToggle.checked = allChecked;
+      });
+    });
+
+    // --- SHARED CALENDAR LOGIC ---
+
+    /**
+     * Populates month and year dropdowns for a calendar.
+     * @param {string} monthSelectorId - The ID of the month selector element.
+     * @param {string} yearSelectorId - The ID of the year selector element.
+     * @param {Date} defaultDate - The date to set as the default selected month/year.
+     */
+    function populateMonthYearDropdowns(
+      monthSelectorId,
+      yearSelectorId,
+      defaultDate
+    ) {
+      const monthSelector = document.getElementById(monthSelectorId);
+      const yearSelector = document.getElementById(yearSelectorId);
+      const months = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      const currentMonth = defaultDate.getMonth();
+      const currentYear = defaultDate.getFullYear();
+
+      monthSelector.innerHTML = "";
+      months.forEach((month, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.text = month;
+        if (index === currentMonth) option.selected = true;
+        monthSelector.appendChild(option);
+      });
+
+      yearSelector.innerHTML = "";
+      // Show current year and previous year
+      for (let year = currentYear; year >= currentYear - 1; year--) {
+        const option = document.createElement("option");
+        option.value = year;
+        option.text = year;
+        if (year === currentYear) option.selected = true;
+        yearSelector.appendChild(option);
+      }
+    }
+
+    /**
+     * Generates the calendar grid for a given month and year.
+     * @param {string} tbodyId - The ID of the table body element.
+     * @param {number} year - The year to display.
+     * @param {number} month - The month to display (0-11).
+     * @param {Date|null} initialSelectedDate - The date to initially select.
+     * @param {Function} updateDisplayFn - Function to update the date display.
+     * @param {boolean} highlightWeek - Whether to highlight the entire week.
+     */
+    function generateCalendarGrid(
+      tbodyId,
+      year,
+      month,
+      initialSelectedDate = null,
+      updateDisplayFn,
+      highlightWeek = false
+    ) {
+      const tbody = document.getElementById(tbodyId);
+      tbody.innerHTML = "";
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let row = document.createElement("tr");
+
+      for (let i = 0; i < firstDay; i++) {
+        row.appendChild(document.createElement("td"));
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cell = document.createElement("td");
+        cell.textContent = day;
+        const fullDate = new Date(year, month, day);
+        cell.dataset.full = fullDate.toDateString();
+
+        const isSelected =
+          initialSelectedDate &&
+          fullDate.toDateString() === initialSelectedDate.toDateString();
+        if (isSelected) {
+          cell.classList.add("selected");
+        }
+
+        if (highlightWeek && initialSelectedDate) {
+          const selectedWeekStartDate = new Date(initialSelectedDate);
+          selectedWeekStartDate.setDate(
+            initialSelectedDate.getDate() - initialSelectedDate.getDay()
+          );
+          const selectedWeekEndDate = new Date(selectedWeekStartDate);
+          selectedWeekEndDate.setDate(selectedWeekStartDate.getDate() + 6);
+
+          if (
+            fullDate >= selectedWeekStartDate &&
+            fullDate <= selectedWeekEndDate
+          ) {
+            cell.classList.add("highlighted-week");
+          }
+        }
+
+        cell.onclick = () => {
+          document.querySelectorAll(`#${tbodyId} td`).forEach((td) => {
+            td.classList.remove("selected", "highlighted-week");
+          });
+          cell.classList.add("selected");
+
+          if (highlightWeek) {
+            const clickedDate = new Date(cell.dataset.full);
+            const dayOfWeek = clickedDate.getDay();
+            const weekStartDate = new Date(clickedDate);
+            weekStartDate.setDate(clickedDate.getDate() - dayOfWeek);
+
+            for (let i = 0; i < 7; i++) {
+              const currentDay = new Date(weekStartDate);
+              currentDay.setDate(weekStartDate.getDate() + i);
+              const weekCell = tbody.querySelector(
+                `td[data-full="${currentDay.toDateString()}"]`
+              );
+              if (weekCell) {
+                weekCell.classList.add("highlighted-week");
+              }
+            }
+          }
+
+          if (updateDisplayFn) updateDisplayFn(fullDate);
+        };
+
+        row.appendChild(cell);
+
+        if ((firstDay + day) % 7 === 0 || day === daysInMonth) {
+          tbody.appendChild(row);
+          row = document.createElement("tr");
+        }
+      }
+    }
+
+    /**
+     * Initializes a calendar with navigation and date selection.
+     * @param {string} monthSelectorId - ID of the month dropdown.
+     * @param {string} yearSelectorId - ID of the year dropdown.
+     * @param {string} prevBtnId - ID of the previous month button.
+     * @param {string} nextBtnId - ID of the next month button.
+     * @param {string} tbodyId - ID of the calendar table body.
+     * @param {Date} defaultDate - The date to use for initial display.
+     * @param {Function} updateDisplayFn - Function to call when a date is selected.
+     * @param {boolean} highlightWeek - Whether to highlight the entire week.
+     */
+    function initCalendar(
+      monthSelectorId,
+      yearSelectorId,
+      prevBtnId,
+      nextBtnId,
+      tbodyId,
+      defaultDate,
+      updateDisplayFn,
+      highlightWeek = false
+    ) {
+      const monthSelector = document.getElementById(monthSelectorId);
+      const yearSelector = document.getElementById(yearSelectorId);
+      const prevBtn = document.getElementById(prevBtnId);
+      const nextBtn = document.getElementById(nextBtnId);
+
+      let currentDate = new Date(defaultDate);
+
+      function updateCalendar() {
+        const month = parseInt(monthSelector.value);
+        const year = parseInt(yearSelector.value);
+        generateCalendarGrid(
+          tbodyId,
+          year,
+          month,
+          currentDate,
+          updateDisplayFn,
+          highlightWeek
+        );
+      }
+
+      // Initial population and render
+      populateMonthYearDropdowns(
+        monthSelectorId,
+        yearSelectorId,
+        currentDate
+      );
+      updateCalendar();
+
+      monthSelector.onchange = () => {
+        currentDate.setFullYear(yearSelector.value, monthSelector.value);
+        updateCalendar();
+      };
+      yearSelector.onchange = () => {
+        currentDate.setFullYear(yearSelector.value, monthSelector.value);
+        updateCalendar();
+      };
+
+      prevBtn.onclick = () => {
+        let month = parseInt(monthSelector.value);
+        let year = parseInt(yearSelector.value);
+        if (month > 0) {
+          month--;
+        } else {
+          month = 11;
+          year--;
+          if (year < parseInt(yearSelector.options[0].value)) return;
+          yearSelector.value = year;
+        }
+        monthSelector.value = month;
+        currentDate.setFullYear(year, month);
+        updateCalendar();
+      };
+
+      nextBtn.onclick = () => {
+        let month = parseInt(monthSelector.value);
+        let year = parseInt(yearSelector.value);
+        if (month < 11) {
+          month++;
+        } else {
+          month = 0;
+          year++;
+          if (
+            year >
+            parseInt(
+              yearSelector.options[yearSelector.options.length - 1].value
+            )
+          )
+            return;
+          yearSelector.value = year;
+        }
+        monthSelector.value = month;
+        currentDate.setFullYear(year, month);
+        updateCalendar();
+      };
+    }
+
+    // --- MONTHLY MODAL ---
+    let lastSelectedMonthName = null;
+
+    function populateMonthDropdownForModal() {
+      const monthSelect = document.getElementById("monthSelect");
+      const months = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      monthSelect.innerHTML =
+        "<option value='' disabled hidden>Select Month</option>";
+
+      const currentDate = new Date();
+      const currentYear = currentDate.getFullYear();
+      const startOfPeriod = new Date();
+      startOfPeriod.setMonth(currentDate.getMonth() - 11);
+
+      for (let i = 0; i < 12; i++) {
+        const displayDate = new Date(
+          startOfPeriod.getFullYear(),
+          startOfPeriod.getMonth() + i,
+          1
+        );
+        const value = `${months[displayDate.getMonth()]
+          } ${displayDate.getFullYear()}`;
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        monthSelect.appendChild(option);
+      }
+
+      if (lastSelectedMonthName) {
+        monthSelect.value = lastSelectedMonthName;
+      } else {
+        monthSelect.value =
+          months[currentDate.getMonth()] + " " + currentYear;
+      }
+    }
+
+    function openModal() {
+      populateMonthDropdownForModal();
+      document.getElementById("monthModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("monthModal").style.display = "none";
+    }
+
+    function submitMonth() {
+      const month = document.getElementById("monthSelect").value;
+      if (!month) {
+        alert("Please select a month.");
+      } else {
+        lastSelectedMonthName = month;
+        alert("Selected: " + month);
+        closeModal();
+      }
+    }
+
+    // --- DAILY POPUP ---
+    function updateDailyDisplay(date) {
+      document.getElementById("dailyDay").textContent =
+        date.toLocaleDateString("en-US", { weekday: "short" }) + ",";
+      document.getElementById("dailyDate").textContent =
+        date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      document.getElementById("dailyYear").textContent = date.getFullYear();
+    }
+
+    function openDaily() {
+      const today = new Date();
+      updateDailyDisplay(today);
+      document.getElementById("dailyOverlay").style.display = "flex";
+      initCalendar(
+        "dailyMonthSelector",
+        "dailyYearSelector",
+        "dailyPrevMonth",
+        "dailyNextMonth",
+        "dailyCalendarBody",
+        today,
+        updateDailyDisplay
+      );
+    }
+
+    function closeDaily() {
+      document.getElementById("dailyOverlay").style.display = "none";
+    }
+
+    function submitDaily() {
+      const selected = document.querySelector(
+        "#dailyCalendarBody td.selected"
+      );
+      if (selected) {
+        alert("Selected daily date: " + selected.dataset.full);
+        closeDaily();
+      } else {
+        alert("Please select a date.");
+      }
+    }
+
+    function selectTodayDaily() {
+      const today = new Date();
+      const monthSelector = document.getElementById("dailyMonthSelector");
+      const yearSelector = document.getElementById("dailyYearSelector");
+
+      monthSelector.value = today.getMonth();
+      yearSelector.value = today.getFullYear();
+
+      generateCalendarGrid(
+        "dailyCalendarBody",
+        today.getFullYear(),
+        today.getMonth(),
+        today,
+        updateDailyDisplay
+      );
+      updateDailyDisplay(today);
+    }
+
+    function toggleDailyCalendar() {
+      const cal = document.getElementById("dailyCalendar");
+      cal.style.display = cal.style.display === "none" ? "block" : "none";
+    }
+
+    // --- WEEKLY POPUP ---
+    function getWeekNumberInMonth(date) {
+      const firstDayOfMonth = new Date(
+        date.getFullYear(),
+        date.getMonth(),
+        1
+      );
+      const dayOfMonth = date.getDate();
+      const dayOfWeekFirstDay = firstDayOfMonth.getDay();
+      return Math.ceil((dayOfMonth + dayOfWeekFirstDay) / 7);
+    }
+
+    function getOrdinalSuffix(n) {
+      if (n > 3 && n < 21) return "th";
+      switch (n % 10) {
+        case 1:
+          return "st";
+        case 2:
+          return "nd";
+        case 3:
+          return "rd";
+        default:
+          return "th";
+      }
+    }
+
+    function updateWeeklyDisplay(selectedDate) {
+      const dayOfWeek = selectedDate.getDay();
+      const startDate = new Date(selectedDate);
+      startDate.setDate(selectedDate.getDate() - dayOfWeek);
+
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + 6);
+
+      const weekNumInMonth = getWeekNumberInMonth(selectedDate);
+      const ordinalWeekNum = `${weekNumInMonth}${getOrdinalSuffix(
+        weekNumInMonth
+      )}`;
+
+      const optionsDay = { weekday: "short" };
+      const optionsMonthDate = { month: "short", day: "numeric" };
+
+      document.getElementById("weeklySelectedWeek").textContent =
+        "Selected week";
+      document.getElementById(
+        "weeklyWeekExample"
+      ).textContent = `(${ordinalWeekNum} week)`;
+
+      document.getElementById("weeklyStartDateDay").textContent =
+        startDate.toLocaleDateString("en-US", optionsDay) + ",";
+      document.getElementById("weeklyStartDateMonthDate").textContent =
+        startDate.toLocaleDateString("en-US", optionsMonthDate);
+
+      document.getElementById("weeklyToText").textContent = "-----";
+
+      document.getElementById("weeklyEndDateDay").textContent =
+        endDate.toLocaleDateString("en-US", optionsDay) + ",";
+      document.getElementById("weeklyEndDateMonthDate").textContent =
+        endDate.toLocaleDateString("en-US", optionsMonthDate);
+
+      document.getElementById("weeklyTotalDays").textContent =
+        "Total days = 7";
+      document.getElementById("weeklySelectedYear").textContent =
+        selectedDate.getFullYear();
+    }
+
+    function openWeekly() {
+      const today = new Date();
+      updateWeeklyDisplay(today);
+      document.getElementById("weeklyOverlay").style.display = "flex";
+      initCalendar(
+        "weeklyMonthSelector",
+        "weeklyYearSelector",
+        "weeklyPrevMonth",
+        "weeklyNextMonth",
+        "weeklyCalendarBody",
+        today,
+        updateWeeklyDisplay,
+        true
+      );
+    }
+
+    function closeWeekly() {
+      document.getElementById("weeklyOverlay").style.display = "none";
+    }
+
+    function submitWeekly() {
+      const selected = document.querySelector(
+        "#weeklyCalendarBody td.selected"
+      );
+      if (selected) {
+        const selectedDate = new Date(selected.dataset.full);
+        const dayOfWeek = selectedDate.getDay();
+        const startDate = new Date(selectedDate);
+        startDate.setDate(selectedDate.getDate() - dayOfWeek);
+        const endDate = new Date(startDate);
+        endDate.setDate(startDate.getDate() + 6);
+
+        alert(
+          `Selected weekly date: ${startDate.toLocaleDateString()} to ${endDate.toLocaleDateString()} (7 days)`
+        );
+        closeWeekly();
+      } else {
+        alert("Please select a date.");
+      }
+    }
+
+    function selectActiveWeekWeekly() {
+      const today = new Date();
+      const monthSelector = document.getElementById("weeklyMonthSelector");
+      const yearSelector = document.getElementById("weeklyYearSelector");
+
+      monthSelector.value = today.getMonth();
+      yearSelector.value = today.getFullYear();
+
+      generateCalendarGrid(
+        "weeklyCalendarBody",
+        today.getFullYear(),
+        today.getMonth(),
+        today,
+        updateWeeklyDisplay,
+        true
+      );
+      updateWeeklyDisplay(today);
+    }
+
+    function toggleWeeklyCalendar() {
+      const cal = document.getElementById("weeklyCalendar");
+      cal.style.display = cal.style.display === "none" ? "block" : "none";
+    }
+
+    // --- GLOBAL BINDINGS ---
+    window.openWeekly = openWeekly;
+    window.closeWeekly = closeWeekly;
+    window.submitWeekly = submitWeekly;
+    window.toggleWeeklyCalendar = toggleWeeklyCalendar;
+    window.selectActiveWeekWeekly = selectActiveWeekWeekly;
+    window.openDaily = openDaily;
+    window.closeDaily = closeDaily;
+    window.submitDaily = submitDaily;
+    window.selectTodayDaily = selectTodayDaily;
+    window.toggleDailyCalendar = toggleDailyCalendar;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.submitMonth = submitMonth;
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PressData - Medical Gas Alarm + Analyser</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@1.4.0"></script>
+
+    <style>
+      :root {
+        --primary-color: #050575;
+        --secondary-color: #079bf9;
+        --accent-color: #079bf9;
+        --danger-color: #fd6304;
+        --gray-bg: #efefef;
+        --white-bg: #ffffff;
+        --black: #000;
+        --box-radius: 20px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        min-height: 100vh;
+        font-family: "Nunito", sans-serif !important;
+        background-color: #ffffff;
+        overflow-x: hidden;
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+
+      .page-wrapper {
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .top-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 11px 16px;
+        background-color: #efefef;
+        min-height: 72px;
+        flex-wrap: wrap;
+      }
+
+      .logo-section img {
+        height: 65px;
+      }
+
+      .location-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        max-width: 620px;
+        height: 75px;
+        cursor: pointer !important;
+      }
+
+      .location-input {
+        width: 100%;
+        padding: 10px 22px 10px 22px;
+        border: 1px solid #ccc;
+        border-radius: 25px;
+        font-size: 14px;
+        cursor: pointer !important;
+      }
+
+      .dropdown-icon {
+        position: absolute;
+        right: 22px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer !important;
+      }
+
+      .dropdown-list {
+        position: absolute;
+        top: 75%;
+        left: 0;
+        width: 100%;
+        background-color: #fff;
+        border-radius: 20px;
+        box-shadow: 0 2px 10px rgb(0 0 0 / 35%) !important;
+        z-index: 10;
+        display: none;
+        padding: 5px 0;
+        list-style: none;
+        margin-top: 4px;
+        cursor: pointer !important;
+      }
+
+      .dropdown-list li {
+        padding: 12px 20px;
+        border-bottom: 1px solid #ccc;
+        font-size: 15px;
+        cursor: pointer;
+        transition: color 0.3s ease;
+      }
+
+      .dropdown-list li:last-child {
+        border-bottom: none;
+      }
+
+      .dropdown-list li:hover {
+        background-color: transparent;
+        color: var(--secondary-color);
+      }
+
+      .header-icons {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        flex-wrap: wrap;
+      }
+
+      .home-button {
+        background: #eee;
+        border: none;
+        border-radius: 50%;
+        width: 35px;
+        height: 38px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .home-button:hover {
+        background-color: #ddd;
+        transform: scale(1.1);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      }
+
+      .client-box {
+        background-color: rgba(7, 155, 249, 0.22);
+        padding: 4px 10px;
+        border-radius: 15px;
+        width: 190px;
+        font-size: 13px;
+      }
+
+      .client-box p {
+        margin: 0;
+        line-height: 1.3;
+      }
+
+      .client-box p:first-of-type {
+        margin-bottom: 5px;
+      }
+
+      .logout-button {
+        margin-top: 6px;
+        background-color: rgba(253, 99, 4, 1);
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 15px;
+        height: 28px;
+        font-size: 11px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .logout-button:hover {
+        background-color: #e05400;
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      /* ------------------------------------------------------------
+      TITLE & SUBHEADER
+      ------------------------------------------------------------ */
+
+      .title-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(to bottom, #050575, #079bf9);
+        color: white;
+        padding: 11px 32px;
+        min-height: 8.6vh;
+        font-size: 30px;
+        font-weight: bold;
+        border-bottom-left-radius: 25px;
+        border-bottom-right-radius: 25px;
+      }
+
+      .sub-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #efefef;
+        padding: 10px 16px;
+        margin: 8px 16px 0;
+        min-height: 5.7vh;
+        font-size: 22px;
+        font-weight: normal;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+      }
+
+      .serial,
+      .datetime {
+        opacity: 0.6;
+      }
+
+      /* ------------------------------------------------------------
+      MAIN CONTENT
+      ------------------------------------------------------------ */
+
+      .main-content {
+        display: flex;
+        gap: 40px;
+        padding: 0 16px;
+        margin: 16px 0;
+        flex: 1;
+        width: 100%;
+      }
+
+      #chart-scroll-wrapper {
+        position: relative;
+        flex: 8;
+      }
+
+      .chart-area {
+        padding: 0;
+        background: #fff;
+        width: 100%;
+        border-radius: 8px;
+      }
+
+      .gas-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 40px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        background-color: rgba(255, 255, 255, 0.9);
+      }
+
+      .font-gas-legend {
+        font-size: 14px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+        color: var(--black);
+        line-height: 1;
+        position: relative;
+      }
+
+      .legend-item__sub {
+        font-size: 10px;
+        vertical-align: sub;
+        margin-top: 3px;
+      }
+
+      .legend-item::before {
+        content: "";
+        width: 30px;
+        height: 4px;
+        background-color: var(--color);
+        margin-right: 6px;
+        border-radius: 2px;
+      }
+
+      .chart-box {
+        width: 100%;
+        min-height: 432px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto;
+      }
+
+      canvas#gasChart {
+        width: 100% !important;
+        max-height: 432px;
+        height: 432px !important;
+      }
+
+      .gas-boxes {
+        flex: 1;
+        width: 380px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        column-gap: 20px;
+        row-gap: 6px;
+        padding: 0px;
+        background: #fff;
+        border-radius: 8px;
+      }
+
+      .gas-box {
+        background-color: #ffeb3c;
+        color: #000;
+        padding: 16px;
+        height: 105px;
+        width: 180px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        border-radius: 20px;
+        font-weight: bold;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .gas-box:hover {
+        transform: scale(1.03);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+      }
+
+      .gas-box[style*="rgba(255, 255, 255"] {
+        color: #000 !important;
+        border: 1px solid #ccc;
+      }
+
+      .gas-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+      }
+
+      .gas-value {
+        font-size: 48px;
+        font-weight: bold;
+        margin-left: 20px;
+        transition: color 0.3s ease, transform 0.2s ease;
+      }
+
+      .gas-unit {
+        font-size: 18px;
+        margin-left: 10px;
+      }
+
+      .gas-label {
+        font-size: 18px;
+        margin-top: 6px;
+        text-align: center;
+        padding-left: 18px;
+      }
+
+      .gas-label__sub {
+        vertical-align: sub;
+        font-size: smaller;
+      }
+
+      /* Split Box for AIR */
+      .split-box {
+        background: #ffeb3c;
+        color: #000;
+        border: 1px solid #ffeb3c;
+        position: relative;
+      }
+
+      .split-box .gas-value {
+        color: #000;
+        z-index: 1;
+      }
+
+      .split-box .gas-value__span {
+        color: #000;
+      }
+
+      .split-box .gas-value__span:last-child {
+        color: #000;
+      }
+
+      .split-box .gas-unit,
+      .split-box .gas-label {
+        color: #000;
+        z-index: 1;
+      }
+
+      /* ------------------------------------------------------------
+      FOOTER SECTION
+      ------------------------------------------------------------ */
+
+      .footer-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--gray-bg);
+        padding: 10px 16px;
+        margin: 0 16px;
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .mute-button {
+        background-color: var(--accent-color);
+        color: white;
+        font-size: 0.9em;
+        font-weight: bolder;
+        padding: 7px 10px;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        width: 112px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: all 0.3s ease;
+      }
+
+      .mute-button:hover {
+        background-color: #0056b3;
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .mute-button__icon {
+        width: 24px;
+        height: 24px;
+      }
+
+      .status-text {
+        color: var(--black);
+        font-weight: bold;
+        font-size: 20px;
+        flex: 1;
+        text-align: center;
+      }
+
+      .footer-button-container {
+        display: flex;
+        gap: 8px;
+      }
+
+      .footer-button {
+        background-color: #222;
+        color: white;
+        padding: 8px 13px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        width: 160px;
+      }
+
+      .footer-button:hover {
+        background-color: #444;
+        transform: scale(1.05);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .footer-button__icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .footer-button__icon--report {
+        width: 18px;
+        height: 20px;
+      }
+
+      .footer-note {
+        background-color: var(--primary-color);
+        color: white;
+        text-align: center;
+        font-size: 13px;
+        padding: 8px 0;
+        border-top-left-radius: 25px;
+        border-top-right-radius: 25px;
+        margin-top: 8px;
+      }
+
+      /* ------------------------------------------------------------
+      RESPONSIVE STYLES
+      ------------------------------------------------------------ */
+
+      @media (max-width: 1024px) {
+        .desktop-header {
+          display: none;
+        }
+
+        .mobile-header {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          background-color: #efefef;
+          padding: 20px;
+          gap: 15px;
+        }
+
+        .mobile-header .header-top-row {
+          display: flex;
+          flex-direction: row;
+          justify-content: space-between;
+          width: 100%;
+          align-items: center;
+        }
+
+        .mobile-header .logo-section__image {
+          height: 50px;
+        }
+
+        .mobile-header .home-button {
+          width: 60px;
+          height: 60px;
+          padding: 0;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .mobile-header .home-button__image {
+          width: 35px;
+          height: 35px;
+        }
+
+        .mobile-header .location-box {
+          position: relative;
+          width: 100%;
+          height: auto;
+          margin: 0;
+        }
+
+        .mobile-header .location-input {
+          width: 100%;
+          padding: 12px 22px;
+          font-size: 16px;
+        }
+
+        .mobile-header .dropdown-icon {
+          position: absolute;
+          right: 22px;
+          top: 50%;
+          transform: translateY(-50%);
+          cursor: pointer !important;
+        }
+
+        .mobile-header .dropdown-icon__image {
+          width: 10px;
+          height: 8px;
+        }
+
+        .mobile-header .dropdown-list {
+          position: absolute;
+          top: 100%;
+          left: 0;
+          width: 100%;
+          background-color: #fff;
+          border-radius: 20px;
+          box-shadow: 0 2px 10px rgb(0 0 0 / 35%) !important;
+          z-index: 10;
+          display: none;
+          padding: 5px 0;
+          list-style: none;
+          margin-top: 4px;
+          cursor: pointer !important;
+        }
+
+        .mobile-header .dropdown-list__item {
+          padding: 12px 20px;
+          border-bottom: 1px solid #ccc;
+          font-size: 15px;
+          cursor: pointer;
+          transition: color 0.3s ease;
+        }
+
+        .mobile-header .dropdown-list__item:last-child {
+          border-bottom: none;
+        }
+
+        .mobile-header .dropdown-list__item:hover {
+          background-color: transparent;
+          color: var(--secondary-color);
+        }
+
+        .mobile-header .client-box {
+          width: 100%;
+          text-align: left;
+          padding: 10px 30px;
+          border-radius: 20px;
+          font-size: 16px;
+          line-height: 1.5;
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+          background-color: rgba(7, 155, 249, 0.22);
+        }
+
+        .mobile-header .client-box__p {
+          margin: 0;
+        }
+
+        .mobile-header .client-box__p:first-of-type {
+          margin-bottom: -3px;
+          margin-top: 5px;
+        }
+
+        .mobile-header .client-box__label {
+          font-weight: bold;
+        }
+
+        .mobile-header .logout-button {
+          width: 35%;
+          height: 25px;
+          font-size: 14px;
+          background-color: rgba(253, 99, 4, 1);
+          color: white;
+          border: none;
+          border-radius: 12px;
+          font-weight: bold;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 3px;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          padding: 16px 0;
+          margin-top: 5px;
+          margin-bottom: 8px;
+        }
+
+        .mobile-header .logout-button__image {
+          height: 14px;
+        }
+
+        .title-bar {
+          padding: 0px 16px;
+          font-size: 15px;
+        }
+
+        .sub-header {
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          font-size: 17px;
+          gap: 5px;
+          border-radius: 20px;
+          padding: 20px 0px;
+          margin: 5px 5px 5px;
+        }
+
+        .main-content {
+          flex-direction: column;
+          padding: 10px 16px;
+          gap: 10px;
+          margin: 0px;
+        }
+
+        .horizontal-scroll-container {
+          display: flex;
+          flex-direction: row;
+          overflow-x: scroll;
+          -webkit-overflow-scrolling: touch;
+          width: 100%;
+        }
+
+        .horizontal-scroll-container::-webkit-scrollbar {
+          height: 8px;
+        }
+
+        .horizontal-scroll-container::-webkit-scrollbar-thumb {
+          background-color: #c1c1c1;
+          border-radius: 10px;
+        }
+
+        .chart-area {
+          flex-shrink: 0;
+          padding: 0px;
+          background: #fff;
+          border-radius: 8px;
+          width: 100%;
+        }
+
+        .gas-legend {
+          display: flex;
+          flex-wrap: nowrap;
+          justify-content: flex-start;
+          padding: 10px;
+          gap: 58px;
+          min-width: max-content;
+        }
+
+        .legend-item {
+          flex-shrink: 0;
+          font-size: 12px;
+        }
+
+        .chart-box {
+          width: 100%;
+          min-width: 680px;
+          padding: 0;
+          margin: 0;
+        }
+
+        canvas#gasChart {
+          width: 100% !important;
+          height: 432px !important;
+        }
+
+        .gas-boxes {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 18px;
+          padding: 12px 0;
+          background: transparent;
+          border-radius: 8px;
+          width: 100%;
+          flex: none;
+        }
+
+        .gas-box {
+          width: 100%;
+          height: 110px;
+          padding: 8px;
+        }
+
+        .gas-value {
+          font-size: 36px;
+          line-height: 1.2;
+        }
+
+        .gas-unit {
+          font-size: 16px;
+          margin-left: 8px;
+        }
+
+        .gas-label {
+          font-size: 14px;
+          padding-left: 0;
+        }
+
+        .footer-controls {
+          flex-direction: column;
+          gap: 10px;
+          align-items: center;
+          border-radius: 20px;
+          padding: 15px 0;
+        }
+
+        .footer-button {
+          width: 100%;
+        }
+
+        .status-text {
+          font-size: 16px;
+        }
+      }
+
+      @media (min-width: 768px) and (max-width: 1024px) {
+        .mobile-header .header-top-row {
+          display: flex;
+          flex-direction: row;
+          justify-content: space-between;
+          width: 100%;
+          align-items: center;
+        }
+
+        .mobile-header .logo-section__image {
+          height: 100px;
+        }
+
+        .mobile-header .home-button__image {
+          width: 70px;
+          height: 70px;
+        }
+
+        .mobile-header .home-button {
+          width: 80px;
+          height: 80px;
+          padding: 0;
+          margin-left: -20px;
+        }
+
+        .mobile-header .location-box {
+          width: 100%;
+          height: auto;
+          margin: 0;
+          border-radius: 25px;
+        }
+
+        .mobile-header .location-input {
+          width: 100%;
+          padding: 14px 22px;
+          font-size: 20px;
+          border-radius: 25px;
+        }
+
+        .mobile-header .client-box {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-direction: row;
+          width: 100%;
+          text-align: left;
+          padding: 10px 16px;
+          border-radius: 12px;
+          font-size: 22px;
+          line-height: 1.5;
+          gap: 5px;
+          background-color: rgba(7, 155, 249, 0.22);
+        }
+
+        .mobile-header .client-box__p {
+          margin: 0;
+        }
+
+        .mobile-header .client-box__p:first-of-type {
+          margin-bottom: 0;
+          margin-top: 0;
+        }
+
+        .mobile-header .logout-button {
+          width: auto;
+          height: auto;
+          padding: 20px 15px;
+          font-size: 20px;
+          margin-top: 0;
+          margin-bottom: 0;
+          align-self: center;
+        }
+
+        .mobile-header .logout-button__image {
+          height: 25px;
+        }
+
+        .title-bar {
+          padding: 0px 16px;
+          font-size: 30px;
+        }
+
+        .sub-header {
+          flex-direction: row;
+          align-items: center;
+          text-align: center;
+          font-size: 22px;
+          gap: 5px;
+          border-radius: 20px;
+          padding: 20px 46px;
+          margin: 22px 10px 38px;
+        }
+
+        .main-content {
+          flex-direction: column;
+          padding: 10px 16px;
+          gap: 10px;
+          margin: 0;
+        }
+
+        .chart-area {
+          border-radius: 8px;
+        }
+
+        .gas-boxes {
+          grid-template-columns: repeat(4, 1fr);
+          width: 100%;
+          background: transparent;
+          border-radius: 8px;
+          padding: 16px;
+        }
+
+        .gas-box {
+          width: auto;
+        }
+
+        .gas-legend {
+          display: flex;
+          flex-wrap: nowrap;
+          justify-content: flex-start;
+          padding: 10px;
+          gap: 66px;
+          min-width: max-content;
+        }
+
+        .footer-controls {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+          padding: 10px 16px;
+          margin: 0 16px;
+          gap: 16px;
+          flex-wrap: wrap;
+        }
+
+        .footer-button {
+          width: 160px;
+        }
+
+        .status-text {
+          font-size: 20px;
+        }
+      }
+
+      @media (min-width: 1025px) {
+        .mobile-header {
+          display: none;
+        }
+
+        .desktop-header {
+          display: flex;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="page-wrapper">
+      <header class="top-header desktop-header">
+        <div class="logo-section">
+          <img
+            class="logo-section__image"
+            src="Logo Group.png"
+            alt="Wave IoT Cloud Logo"
+          />
+        </div>
+
+        <div class="location-box">
+          <input
+            type="text"
+            placeholder="Location"
+            class="location-input"
+            readonly
+          />
+          <span class="dropdown-icon" id="dropdownToggle">
+            <img src="drop.png" alt="Dropdown Icon" width="10" height="8" />
+          </span>
+          <ul class="dropdown-list" id="locationDropdown">
+            <li class="dropdown-list__item">Operation Theatre 1</li>
+            <li class="dropdown-list__item">Operation Theatre 2</li>
+            <li class="dropdown-list__item">Operation Theatre 3</li>
+            <li class="dropdown-list__item">Operation Theatre 4</li>
+          </ul>
+        </div>
+
+        <div class="header-icons">
+          <button class="home-button" onclick="handleHomeClick()">
+            <img
+              src="Home Button.png"
+              alt="Go to Home Dashboard"
+              width="38"
+              height="38"
+            />
+          </button>
+          <div class="client-box">
+            <p class="client-box__p">
+              <strong class="client-box__label">Client ID:</strong> omkarmahto
+            </p>
+            <p class="client-box__p">
+              <strong class="client-box__label">Client Name:</strong> Omkar
+              Mahto
+            </p>
+            <button class="logout-button">
+              LOGOUT
+              <img src="Vector.png" alt="Logout Icon" height="14" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <header class="top-header mobile-header">
+        <div class="header-top-row">
+          <div class="logo-section">
+            <img
+              class="logo-section__image"
+              src="Logo Group.png"
+              alt="Wave IoT Cloud Logo"
+            />
+          </div>
+          <button class="home-button" onclick="handleHomeClick()">
+            <img
+              class="home-button__image"
+              src="Home Button.png"
+              alt="Go to Home Dashboard"
+            />
+          </button>
+        </div>
+
+        <div class="location-box">
+          <input
+            type="text"
+            placeholder="Location"
+            class="location-input"
+            readonly
+          />
+          <span class="dropdown-icon" id="dropdownToggle">
+            <img
+              class="dropdown-icon__image"
+              src="drop.png"
+              alt="Dropdown Icon"
+            />
+          </span>
+          <ul class="dropdown-list" id="locationDropdown">
+            <li class="dropdown-list__item">Operation Theatre 1</li>
+            <li class="dropdown-list__item">Operation Theatre 2</li>
+            <li class="dropdown-list__item">Operation Theatre 3</li>
+            <li class="dropdown-list__item">Operation Theatre 4</li>
+          </ul>
+        </div>
+
+        <div class="client-box">
+          <p class="client-box__p">
+            <strong class="client-box__label">Client ID:</strong> omkarmahto
+          </p>
+          <p class="client-box__p">
+            <strong class="client-box__label">Client Name:</strong> Omkar Mahto
+          </p>
+          <button class="logout-button">
+            LOGOUT
+            <img class="logout-button__image" src="Vector.png" alt="Logout" />
+          </button>
+        </div>
+      </header>
+
+      <section class="title-bar">
+        <span class="left-title">PressData<sup class="title-sup">®</sup></span>
+        <span class="right-title">Digital Medical Gas Alarm + Analyser</span>
+      </section>
+
+      <section class="sub-header">
+        <span class="serial">Sr NO. PDA10240104</span>
+        <span class="center-title"
+          ><strong
+            >PressData<sup class="subheader-sup">®</sup> - Medical Gas Alarm +
+            Analyser</strong
+          ></span
+        >
+        <span class="datetime" id="liveDateTime"></span>
+      </section>
+
+      <main class="main-content">
+        <div id="chart-scroll-wrapper">
+          <section class="chart-area" style="width: 945px">
+            <div class="gas-legend font-gas-legend">
+              <div class="legend-item" style="--color: rgba(255, 113, 41, 1)">
+                TEMP
+              </div>
+              <div class="legend-item" style="--color: rgba(131, 129, 131, 1)">
+                CO<sub class="legend-item__sub">2</sub>
+              </div>
+              <div class="legend-item" style="--color: rgba(106, 182, 255, 1)">
+                HUMI
+              </div>
+              <div class="legend-item" style="--color: rgba(185, 64, 255, 1)">
+                O<sub class="legend-item__sub">2</sub>(1)
+              </div>
+              <div class="legend-item" style="--color: rgba(251, 0, 255, 1)">
+                O<sub class="legend-item__sub">2</sub>(2)
+              </div>
+              <div class="legend-item" style="--color: rgba(255, 229, 0, 1)">
+                VAC
+              </div>
+              <div class="legend-item" style="--color: rgba(77, 226, 160, 1)">
+                AIR
+              </div>
+              <div class="legend-item" style="--color: rgba(0, 0, 255, 1)">
+                N<sub class="legend-item__sub">2</sub>O
+              </div>
+            </div>
+
+            <div class="chart-box">
+             <canvas id="gasChart" width="2835" height="1296" style="display: block; box-sizing: border-box; height: 432px; width: 945px;"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <aside class="gas-boxes">
+          <div class="gas-box">
+            <div class="gas-row">
+              <span class="gas-value">00</span><span class="gas-unit">PSI</span>
+            </div>
+            <span class="gas-label"
+              >O<sub class="gas-label__sub">2</sub>(1)</span
+            >
+          </div>
+
+          <div class="gas-box">
+            <div class="gas-row">
+              <span class="gas-value">00</span><span class="gas-unit">PSI</span>
+            </div>
+            <span class="gas-label">N<sub class="gas-label__sub">2</sub>O</span>
+          </div>
+
+          <div class="gas-box split-box">
+            <div class="gas-row">
+              <span class="gas-value"
+                ><span class="gas-value__span" style="color: #000">0</span
+                ><span class="gas-value__span" style="color: #000"
+                  >0</span
+                ></span
+              >
+              <span class="gas-unit">PSI</span>
+            </div>
+            <span class="gas-label">AIR</span>
+          </div>
+
+          <div class="gas-box">
+            <div class="gas-row">
+              <span class="gas-value">00</span><span class="gas-unit">PSI</span>
+            </div>
+            <span class="gas-label">CO<sub class="gas-label__sub">2</sub></span>
+          </div>
+
+          <div class="gas-box">
+            <div class="gas-row">
+              <span class="gas-value">00</span><span class="gas-unit">PSI</span>
+            </div>
+            <span class="gas-label"
+              >O<sub class="gas-label__sub">2</sub>(2)</span
+            >
+          </div>
+
+          <div class="gas-box">
+            <div class="gas-row">
+              <span class="gas-value" data-gas="vac">000</span
+              ><span class="gas-unit">mmHg</span>
+            </div>
+            <span class="gas-label">VAC</span>
+          </div>
+
+          <div class="gas-box">
+            <div class="gas-row">
+              <span class="gas-value">00</span><span class="gas-unit">°C</span>
+            </div>
+            <span class="gas-label">TEMP</span>
+          </div>
+
+          <div class="gas-box">
+            <div class="gas-row">
+              <span class="gas-value">00</span><span class="gas-unit">%</span>
+            </div>
+            <span class="gas-label">HUMI</span>
+          </div>
+        </aside>
+      </main>
+
+      <section class="footer-controls">
+        <button id="muteToggle" class="mute-button">
+          <img
+            id="muteIcon"
+            class="mute-button__icon"
+            src="mute.svg"
+            alt="Mute Icon"
+          />
+          <span id="muteText">Mute</span>
+        </button>
+
+        <span class="status-text">N₂O is Not Available</span>
+
+        <div class="footer-button-container">
+          <a
+            href="http://127.0.0.1:3000/Main%20Screen-inactive/%20Settings/setting-index.html"
+            style="text-decoration: none"
+          >
+            <button class="footer-button">
+              <img
+                class="footer-button__icon"
+                src="clock.png"
+                alt="Settings Icon"
+              />
+              Settings
+            </button>
+          </a>
+          <a
+            href="http://127.0.0.1:3000/Main%20Screen-inactive/Reports/report-index.html"
+            style="text-decoration: none"
+          >
+            <button class="footer-button">
+              <img
+                class="footer-button__icon footer-button__icon--report"
+                src="report.png"
+                alt="Reports Icon"
+              />
+              Reports
+            </button>
+          </a>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        Wave Visions<sup class="subheader-sup">®</sup> Since 1997 | All rights
+        reserved | Developed by JCNTechnology
+      </footer>
+    </div>
+
+    <!-- ============================== SCRIPT ============================== -->
+    <script>
+      function handleHomeClick() {
+        console.log("Home button clicked!");
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        function updateLiveDateTime() {
+          const datetimeEl = document.getElementById("liveDateTime");
+          const now = new Date();
+          const day = String(now.getDate()).padStart(2, "0");
+          const month = String(now.getMonth() + 1).padStart(2, "0");
+          const year = now.getFullYear();
+          const hours = String(now.getHours()).padStart(2, "0");
+          const minutes = String(now.getMinutes()).padStart(2, "0");
+          const seconds = String(now.getSeconds()).padStart(2, "0");
+          const formattedDate = `${day}-${month}-${year}`;
+          const formattedTime = `${hours}:${minutes}:${seconds}`;
+          datetimeEl.innerHTML = `${formattedDate} &nbsp;&nbsp; ${formattedTime}`;
+        }
+
+        setInterval(updateLiveDateTime, 1000);
+        updateLiveDateTime();
+
+        const ctx = document.getElementById("gasChart").getContext("2d");
+
+        const chartData = { labels: [], datasets: [] };
+
+        const gasChart = new Chart(ctx, {
+          type: "line",
+          data: chartData,
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            elements: { point: { radius: 0 } },
+            scales: {
+              "y-axis-main": {
+                type: "linear",
+                position: "left",
+                beginAtZero: true,
+                max: 100,
+                ticks: { stepSize: 20, color: "#000" },
+                grid: { display: false, drawBorder: false },
+              },
+              "y-axis-secondary": {
+                type: "linear",
+                position: "left",
+                beginAtZero: true,
+                max: 750,
+                ticks: { stepSize: 150, color: "#000" },
+                grid: {
+                  display: true,
+                  drawBorder: false,
+                  color: "rgba(0,0,0,0.1)",
+                },
+              },
+              x: {
+                ticks: { autoSkip: true, maxTicksLimit: 10, color: "#000" },
+                grid: {
+                  display: true,
+                  drawBorder: false,
+                  color: "rgba(0,0,0,0.1)",
+                },
+              },
+            },
+            plugins: {
+              legend: {
+                display: true,
+                position: "top",
+                labels: { boxWidth: 15, padding: 20 },
+              },
+              tooltip: { mode: "index", intersect: false },
+            },
+            layout: { padding: { left: 0 } },
+          },
+        });
+
+        // Function to add new data point and label to the chart
+        function addData(chart) {
+          const now = new Date();
+          const hours = String(now.getHours()).padStart(2, "0");
+          const minutes = String(now.getMinutes()).padStart(2, "0");
+          const seconds = String(now.getSeconds()).padStart(2, "0");
+          const formattedTime = `${hours}:${minutes}:${seconds}`;
+
+          // Add new label to the end
+          chart.data.labels.push(formattedTime);
+
+          // You would also push your new data values here for each dataset
+          // Example: chart.data.datasets.forEach((dataset) => { dataset.data.push(newValue); });
+
+          // Keep the number of labels constant
+          if (chart.data.labels.length > 10) {
+            chart.data.labels.shift();
+            // Remove the oldest data point from each dataset
+            // chart.data.datasets.forEach((dataset) => { dataset.data.shift(); });
+          }
+
+          chart.update(); // Update the chart
+        }
+
+        // Update the chart every second to show live data
+        setInterval(() => {
+          addData(gasChart);
+        }, 2000);
+
+        const muteBtn = document.getElementById("muteToggle");
+        const muteIcon = document.getElementById("muteIcon");
+        const muteText = document.getElementById("muteText");
+        let isMuted = true;
+
+        muteBtn.addEventListener("click", () => {
+          isMuted = !isMuted;
+          muteIcon.src = isMuted ? "mute.svg" : "unmute.svg";
+          muteText.textContent = isMuted ? "Mute" : "Unmute";
+        });
+
+        const locationBox = document.querySelector(".location-box");
+        const locationDropdown = document.getElementById("locationDropdown");
+        const locationInput = document.querySelector(".location-input");
+
+        locationBox.addEventListener("click", () => {
+          const isOpen = locationDropdown.style.display === "block";
+          locationDropdown.style.display = isOpen ? "none" : "block";
+        });
+
+        locationDropdown.querySelectorAll("li").forEach((item) => {
+          item.addEventListener("click", (e) => {
+            e.stopPropagation();
+            locationInput.value = item.textContent;
+            locationDropdown.style.display = "none";
+          });
+        });
+
+        document.addEventListener("click", (e) => {
+          if (!e.target.closest(".location-box")) {
+            locationDropdown.style.display = "none";
+          }
+        });
+
+        function checkScreenSize() {
+          const chartWrapper = document.getElementById("chart-scroll-wrapper");
+          if (window.innerWidth <= 1024) {
+            chartWrapper.classList.add("horizontal-scroll-container");
+          } else {
+            chartWrapper.classList.remove("horizontal-scroll-container");
+          }
+        }
+
+        checkScreenSize();
+        window.addEventListener("resize", checkScreenSize);
+      });
+    </script>
+  </body>
+</html>
